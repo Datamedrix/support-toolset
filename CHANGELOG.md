@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.0.0](https://github.com/Datamedrix/support-toolset/compare/v7.0.3...v8.0.0) (2026-04-21)
+
+### BREAKING CHANGES:
+
+* The custom `DMX\Support\Database\Schema\Blueprint::rawColumn()` override has been **removed** because it collided with Laravel 11's native `Blueprint::rawColumn($column, $definition)` method introduced in Laravel 11.0 — the two had incompatible signatures (inverted parameter order), making the DMX Blueprint class unloadable under Laravel 11.
+* The DMX-specific helper has been renamed to `rawColumnDefinition(string $columnType, string $columnName)` to preserve its original semantics (column type first, column name second) without clashing with Laravel.
+
+#### Migration guide for consumers
+
+Audit every call to `->rawColumn(` in your migrations and application code. Two semantically different methods now live under the `rawColumn` name depending on context:
+
+| Before (DMX v7.x) | After (DMX v8.0.0) |
+|---|---|
+| `$table->rawColumn($type, $name);` | **If you want the DMX helper semantics**: `$table->rawColumnDefinition($type, $name);` |
+| — | **If you want Laravel 11's native method**: `$table->rawColumn($name, $definition);` *(note: parameter order is inverted — column name first)* |
+
+Silent breakage warning: An unchanged `$table->rawColumn($type, $name)` call will now invoke Laravel 11's native method with **swapped parameters**, producing a column named after the type instead of the intended name. Use `grep -rn '->rawColumn(' path/to/your/migrations` to find every call and adjust it explicitly.
+
+### Enhancements
+
+* Broaden minimum PHP requirement from `^8.3.0` down to `^8.2.0` by removing PHP 8.3-only typed class constants. No behavioural change.
+
+### Bug Fixes
+
+* **database/schema:** Fix Laravel 11 incompatibility caused by the DMX `rawColumn()` override clashing with Laravel's native `rawColumn()` method. Under Laravel 11 the Blueprint class could not be loaded at all — `PHP Fatal error: Declaration of … must be compatible with Illuminate\Database\Schema\Blueprint::rawColumn($column, $definition)`.
+
 ## [7.0.3](https://github.com/Datamedrix/support-toolset/compare/v7.0.2...v7.0.3) (2024-05-22)
 
 ### Bug Fixes
