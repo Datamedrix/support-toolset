@@ -162,7 +162,7 @@ class BlueprintTest extends ATestCase
     /**
      * Test.
      */
-    public function testMethodRawColumn()
+    public function testMethodRawColumnDefinition()
     {
         $columnDefinitionMock = $this->createMock(ColumnDefinition::class);
         $dummyType = 'my_type_' . rand(100, 999);
@@ -174,7 +174,7 @@ class BlueprintTest extends ATestCase
             ->willReturn($columnDefinitionMock)
         ;
 
-        $this->blueprint->rawColumn($dummyType, $dummyColumnName);
+        $this->blueprint->rawColumnDefinition($dummyType, $dummyColumnName);
     }
 
     /**

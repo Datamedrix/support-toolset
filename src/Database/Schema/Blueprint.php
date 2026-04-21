@@ -10,18 +10,22 @@ use Illuminate\Database\Schema\Blueprint as BaseBlueprint;
 
 class Blueprint extends BaseBlueprint
 {
-    public const int STRING_IDENTIFIER_LENGTH = 64;
+    public const STRING_IDENTIFIER_LENGTH = 64;
 
     /**
-     * Specify a raw column to the table.
+     * Specify a raw column on the table.
      * Could be used to add a column with database specific data types if the database engine supports it like PostgreSQL.
+     *
+     * Note: Laravel 11 introduced its own Blueprint::rawColumn($column, $definition) with a different semantic
+     * (column name first, raw SQL definition second). This helper preserves the DMX-specific semantics
+     * (column type first, column name second) under a distinct method name to avoid silent breakage.
      *
      * @param string $columnType
      * @param string $columnName
      *
      * @return ColumnDefinition
      */
-    public function rawColumn(string $columnType, string $columnName): ColumnDefinition
+    public function rawColumnDefinition(string $columnType, string $columnName): ColumnDefinition
     {
         return $this->addColumn('raw', $columnName, ['raw_type' => $columnType]);
     }
