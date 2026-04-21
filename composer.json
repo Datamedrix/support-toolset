@@ -10,7 +10,6 @@
     ],
     "license": "MIT",
     "type": "library",
-    "version": "8.1.0",
     "require": {
         "php": "^8.2.0",
         "illuminate/contracts": "^10.0.0|^11.0.0|^12.0",
