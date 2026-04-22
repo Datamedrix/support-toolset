@@ -65,6 +65,10 @@ trait HasSnakeCaseAttributes
      * Set a given attribute on the model incl. incl. camelCase and PascalCase notation support.
      * The key will attempt to be converted to snake_case if it does not exist in the attributes list before.
      *
+     * Note: the parent::setAttribute() return value is intentionally discarded because Laravel 13
+     * forwards the mutator's return value through setMutatedAttributeValue() (which may be null
+     * for void set<Xxx>Attribute() mutators). We always return $this to honor the : self contract.
+     *
      * @param string $key
      * @param mixed  $value
      *
@@ -74,18 +78,22 @@ trait HasSnakeCaseAttributes
     {
         // check if there is a non snake_case attribute and uses it instead
         if (array_key_exists($key, $this->attributes ?? [])) {
-            return parent::setAttribute(
+            parent::setAttribute(
                 $key,
                 $this->hasCast($key) ? $this->castAttribute($key, $value) : $value
             );
+
+            return $this;
         }
 
         // otherwise force key to snake case
         $snakeKey = Str::snake($key);
 
-        return parent::setAttribute(
+        parent::setAttribute(
             $snakeKey,
             $this->hasCast($snakeKey) ? $this->castAttribute($snakeKey, $value) : $value
         );
+
+        return $this;
     }
 }

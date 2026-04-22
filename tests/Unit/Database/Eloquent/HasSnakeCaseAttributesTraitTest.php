@@ -71,4 +71,46 @@ class HasSnakeCaseAttributesTraitTest extends TestCase
             $this->assertEquals($testObj->getAttribute($key), $testObj->getAttribute($snakeCaseKey));
         }
     }
+
+    /**
+     * Regression test: Laravel 13 changed Model::setAttribute() to forward the
+     * mutator's return value through setMutatedAttributeValue(). A void mutator
+     * (implicit null return) broke the strict `: self` return-type contract in
+     * HasSnakeCaseAttributes::setAttribute().
+     *
+     * This test ensures setAttribute() always returns the model instance, even
+     * when a set<Xxx>Attribute() mutator is defined and returns null/void.
+     */
+    public function testSetAttributeReturnsSelfWhenMutatorIsVoid(): void
+    {
+        $testObj = new HasSnakeCaseAttributesTraitMock();
+
+        // snake_case path (attribute already exists in $attributes after first touch)
+        $result = $testObj->setAttribute('display_name', 'john doe');
+        $this->assertSame($testObj, $result, 'setAttribute() must return $this even with a void mutator (snake_case key).');
+        $this->assertEquals('JOHN DOE', $testObj->getAttribute('display_name'));
+
+        // camelCase path (trait must snake_case-resolve the key and still return $this)
+        $result = $testObj->setAttribute('displayName', 'jane doe');
+        $this->assertSame($testObj, $result, 'setAttribute() must return $this even with a void mutator (camelCase key).');
+        $this->assertEquals('JANE DOE', $testObj->getAttribute('display_name'));
+        $this->assertEquals('JANE DOE', $testObj->getAttribute('displayName'));
+    }
+
+    /**
+     * Regression test: direct property assignment ($model->xxx = 'value') must not
+     * throw TypeError when the target attribute has a void mutator. This mirrors
+     * real-world Eloquent usage via Model::__set().
+     */
+    public function testMagicSetterDoesNotThrowWithVoidMutator(): void
+    {
+        $testObj = new HasSnakeCaseAttributesTraitMock();
+
+        $testObj->display_name = 'alice';
+        $this->assertEquals('ALICE', $testObj->getAttribute('display_name'));
+
+        $testObj->displayName = 'bob';
+        $this->assertEquals('BOB', $testObj->getAttribute('display_name'));
+        $this->assertEquals('BOB', $testObj->getAttribute('displayName'));
+    }
 }
