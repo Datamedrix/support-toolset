@@ -6,6 +6,7 @@ namespace DMX\Support\Database\Migrations;
 
 use Closure;
 use RuntimeException;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use DMX\Support\Database\Schema\Blueprint;
 use DMX\Support\Database\ConnectionManager;
@@ -65,9 +66,9 @@ abstract class Migration extends BaseMigration
 
         if (!empty($this->blueprintClass)) {
             $blueprintClass = $this->blueprintClass;
-            $this->schemaBuilder->blueprintResolver(function (string $table, ?Closure $callback = null) use ($blueprintClass): IlluminateBlueprint {
+            $this->schemaBuilder->blueprintResolver(function (Connection $connection, string $table, ?Closure $callback = null) use ($blueprintClass): IlluminateBlueprint {
                 // @codeCoverageIgnoreStart
-                return new $blueprintClass($table, $callback);
+                return new $blueprintClass($connection, $table, $callback);
                 // @codeCoverageIgnoreEnd
             });
         }

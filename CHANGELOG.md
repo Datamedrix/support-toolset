@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.3.2](https://github.com/Datamedrix/support-toolset/compare/v8.3.1...v8.3.2) (2026-04-23)
+
+### Bug Fixes
+
+* **database/migrations:** Update the `blueprintResolver` closure signature to the Laravel 11+ contract (`Connection` as first argument). Under Laravel 11/12/13 the previous signature produced `TypeError: Argument #1 ($table) must be of type string, Illuminate\Database\…Connection given` as soon as any migration that extends `DMX\Support\Database\Migrations\Migration` tried to create or alter a table. The new signature remains compatible with Laravel 10, which already accepted the three-argument form.
+
+### Enhancements
+
+* **database/schema:** Re-introduce `userAuditInclTimestamps()` on `DMX\Support\Database\Schema\Blueprint` as a thin alias that delegates to `blamableInclTimestamps()`. This restores backwards compatibility with migrations written against v5.x of this package (the method was renamed to `blamableInclTimestamps` in v7.0.0). Existing migrations that are frozen in downstream repositories for audit-trail reasons can keep calling `$table->userAuditInclTimestamps(...)` without modification.
+
+Note: Only `userAuditInclTimestamps()` was re-introduced. `userAudit()` was intentionally left un-aliased to avoid colliding with consumer-side subclass overrides (e.g. Helios' `App\Support\Database\Schema\Blueprint::userAudit()`, which uses a semantically different default set).
+
 ## [8.0.0](https://github.com/Datamedrix/support-toolset/compare/v7.0.3...v8.0.0) (2026-04-21)
 
 ### BREAKING CHANGES:

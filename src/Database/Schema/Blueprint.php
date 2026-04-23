@@ -176,6 +176,22 @@ class Blueprint extends BaseBlueprint
     }
 
     /**
+     * Alias for `blamableInclTimestamps()` – preserved for backwards compatibility
+     * with migrations written against older versions of this package (pre-v6.x),
+     * where the method was named `userAuditInclTimestamps`.
+     *
+     * @param string $referencedTo Full qualified name of the user table (incl. schema if needed).
+     * @param int    $precision
+     * @param array  $options      See `blamableInclTimestamps()` for supported options.
+     *
+     * @return void
+     */
+    public function userAuditInclTimestamps(string $referencedTo = 'users', int $precision = 0, array $options = []): void
+    {
+        $this->blamableInclTimestamps($referencedTo, $precision, $options);
+    }
+
+    /**
      * Add an identifier string (= VARCHAR(64) with charset 'ascii') to the table.
      *
      * @param string $column Name of the designated column
