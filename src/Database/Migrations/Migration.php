@@ -28,6 +28,17 @@ abstract class Migration extends BaseMigration
     private SchemaBuilder $schemaBuilder;
 
     /**
+     * Schema builder for the configured connection. Kept in sync with `$schemaBuilder`
+     * but exposed as a protected property so downstream migrations can use the
+     * conventional `$this->schema->create(...)` idiom. PHP 8.4 treats missing
+     * properties as ErrorException (no longer Warning), which is why an explicit
+     * declaration is required.
+     *
+     * @var SchemaBuilder
+     */
+    protected SchemaBuilder $schema;
+
+    /**
      * @var string
      */
     protected string $schemaTableConcatDelimiter = ConnectionManager::SCHEMA_TABLE_CONCAT_DELIMITER;
@@ -63,6 +74,7 @@ abstract class Migration extends BaseMigration
 
         $this->databaseManager = $databaseManager;
         $this->schemaBuilder = $this->databaseManager->connection($this->getConnection())->getSchemaBuilder();
+        $this->schema = $this->schemaBuilder;
 
         if (!empty($this->blueprintClass)) {
             $blueprintClass = $this->blueprintClass;

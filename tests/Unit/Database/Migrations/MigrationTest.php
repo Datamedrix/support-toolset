@@ -327,4 +327,19 @@ class MigrationTest extends TestCase
         $migration = new MigrationMock($this->dbmMock);
         $this->assertEquals($this->schemaMock, $migration->callSchema());
     }
+
+    /**
+     * Test: the protected `$schema` property is declared and populated in the constructor.
+     * Covers the PHP 8.4 regression where `$this->schema->create(...)` in downstream
+     * migrations would throw `ErrorException: Undefined property` because the property
+     * was only reachable via the `schema()` method.
+     */
+    public function testSchemaPropertyIsPopulated()
+    {
+        $migration = new MigrationMock($this->dbmMock);
+        $schema = (fn () => $this->schema)->call($migration);
+
+        $this->assertInstanceOf(Builder::class, $schema);
+        $this->assertSame($this->schemaMock, $schema);
+    }
 }

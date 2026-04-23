@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.3.3](https://github.com/Datamedrix/support-toolset/compare/v8.3.2...v8.3.3) (2026-04-23)
+
+### Enhancements
+
+* **database/migrations:** Added `protected $schema` property to `DMX\Support\Database\Migrations\Migration`, initialized to the schema builder of the configured connection. Makes the historical `$this->schema->create(...)` idiom work under PHP 8.4 strict error handling without requiring every downstream migration to declare its own property. The existing `schema()` method remains unchanged for consumers using it as an explicit API.
+
+Background: PHP 8.4 elevated "access to undefined property" from a Warning (which silently returned `null` under PHP ≤ 8.1) to a hard `ErrorException`. Downstream packages such as `dmx/catalogue` and Helios contain historical migrations that use the `$this->schema->create(...)` property idiom; these frozen migration files could not simply be rewritten to call `$this->schema()` because migrations are immutable once committed (DB-versioning units). Providing the property in the base class is the surgical fix.
+
 ## [8.3.2](https://github.com/Datamedrix/support-toolset/compare/v8.3.1...v8.3.2) (2026-04-23)
 
 ### Bug Fixes
